@@ -463,7 +463,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* ---------- 1.2: home entries ---------- */
 .statcard .rowbtn + .rowbtn { border-top: .5px solid var(--line); border-radius: 0; }
-.rowbtn .due { flex: none !important; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--loss); color: #fff; font-size: 11px; font-weight: 750; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.rowbtn > span.due { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--loss); color: #fff; font-size: 11px; font-weight: 750; line-height: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* ---------- 1.2: goals ---------- */
 .goals { padding: 4px 12px; }
@@ -499,8 +499,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 @keyframes tok { 0% { box-shadow: 0 0 0 0 rgba(61,186,111,.0); } 30% { box-shadow: 0 0 0 5px rgba(61,186,111,.75); } 100% { box-shadow: 0 0 0 0 rgba(61,186,111,0); } }
 @keyframes tbad { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .tboard.ok, .tboard.bad { animation: none; } }
-.sq.q-hint::before { content: ''; position: absolute; inset: 0; background: rgba(78, 142, 247, .45); animation: hintp 1.2s ease-in-out infinite alternate; }
-@keyframes hintp { from { opacity: .45; } to { opacity: 1; } }
+.sq.q-hint::before { content: ''; position: absolute; inset: 0; background: rgba(31, 200, 180, .6); box-shadow: inset 0 0 0 4px #0FA896; animation: hintp 1s ease-in-out infinite alternate; }
+@keyframes hintp { from { opacity: .55; } to { opacity: 1; } }
+.pc.gone { opacity: 0; transition: opacity .3s .15s; }
 .tfb { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 8px 2px 6px; }
 .tfb .tic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; flex: none; }
 .tfb.ok .tic { background: var(--win); } .tfb.bad .tic { background: var(--loss); } .tfb.think .tic { background: var(--fill); }

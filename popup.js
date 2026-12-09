@@ -89,7 +89,7 @@
       return;
     }
     $bar.appendChild(tbtn('back', 'Back', back, 'back'));
-    var titles = { games: 'Latest games', session: 'Session', settings: 'Settings', stats: 'Your Stats', train: 'Train' };
+    var titles = { games: 'Latest games', session: 'Session', settings: 'Settings', stats: 'Your Stats', train: 'Train Your Mistakes' };
     var g = v === 'analysis' && an ? an.g : null;
     var tt = h('div', 'title' + (g ? ' two' : ''));
     if (titles[v]) tt.textContent = titles[v];
@@ -1165,6 +1165,7 @@
 
   /* ================= trainer: your own mistakes, spaced repetition ================= */
   var TRAIN_LABELS = { mistake: 1, blunder: 1, miss: 1 };
+  var TRAIN_PER_GAME = 4; // the biggest blunders and misses of a game, not every slip
   var BOX_DAYS = [0, 1, 3, 7, 16, 35]; // box 5 and up = mastered
   var trainState = null; // { cards: { id: { box, due, n, ok, last } }, today: { day, solved } }
   var tr = null;         // the puzzle on screen
@@ -1176,13 +1177,20 @@
     var out = [];
     data.all.forEach(function (g) {
       var d = g.detail; if (!d || !d.l || !d.b) return;
+      var mine = [];
       for (var i = 0; i < d.m.length; i++) {
         if ((i % 2 ? 'b' : 'w') !== g.color) continue;
         var lab = LABELS[d.l.charCodeAt(i) - 48];
         if (!TRAIN_LABELS[lab]) continue;
         var best = d.b[i]; if (!best || best === d.m[i]) continue;
-        out.push({ id: Chessr.gameKey(g) + '#' + i, g: g, ply: i, best: best, played: d.m[i], san: d.s[i], lab: lab, ev: d.e[i] });
+        // how much winning chance the move threw away, from the mover's side
+        var a = d.e[i], z = d.e[i + 1], sgn = g.color === 'w' ? 1 : -1;
+        var loss = typeof a === 'number' && typeof z === 'number' ? winPct(sgn * a) - winPct(sgn * z) : 0;
+        mine.push({ id: Chessr.gameKey(g) + '#' + i, g: g, ply: i, best: best, played: d.m[i], san: d.s[i], lab: lab, ev: d.e[i], loss: loss });
       }
+      // nobody plays perfectly: keep only the few biggest mistakes of each game
+      mine.sort(function (x, y) { return y.loss - x.loss || x.ply - y.ply; });
+      mine.slice(0, TRAIN_PER_GAME).forEach(function (x) { out.push(x); });
     });
     return out;
   }
@@ -1247,7 +1255,7 @@
     var prevMove = p.ply > 0 ? p.g.detail.m[p.ply - 1] : null;
     tr = { p: p, pos: pos, start: pos, sel: -1, els: {}, token: (tr ? tr.token : 0) + 1, done: false, hint: false, color: p.g.color };
     var card = h('div', 'card tprompt');
-    var t1 = h('b', '', (pos.turn === 'w' ? 'White' : 'Black') + ' to move. Find the best move.'); card.appendChild(t1);
+    var t1 = h('b', '', (pos.turn === 'w' ? 'White' : 'Black') + ' To Move'); card.appendChild(t1);
     var sub = h('small'); sub.appendChild(document.createTextNode('Vs ')); sub.appendChild(h('span', 'raw', p.g.opp));
     sub.appendChild(document.createTextNode(' · ' + new Date(p.g.end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' · move ' + (Math.floor(p.ply / 2) + 1)));
     card.appendChild(sub); $view.appendChild(card);
@@ -1401,14 +1409,38 @@
   }
   function tReveal(msg) {
     tr.done = true; grade(tr.p, 'fail');
-    var startPos = tr.start;
-    tr.dom.board.classList.add('bad');
-    setTimeout(function () {
-      if (!tr) return;
-      tr.pos = startPos; tPlace(startPos); tr.dom.cells.forEach(function (c) { c.classList.remove('q-last', 'q-hint'); });
-      tArrow(tr.p.best, 'rgba(78,142,247,.85)');
-    }, 650);
-    tFeedback('Best was ' + M(sanOf(startPos, tr.p.best)), (msg ? msg + ' ' : '') + 'This position comes back in 10 minutes.', 'bad');
+    var startPos = tr.start, p = tr.p, tok = tr.token;
+    tr.sel = -1; tMarks();
+    if (msg) {
+      // a wrong move: shake, then put the board back and point at the best move
+      tr.dom.board.classList.add('bad');
+      setTimeout(function () {
+        if (!tr) return;
+        tr.pos = startPos; tPlace(startPos); tr.dom.cells.forEach(function (c) { c.classList.remove('q-last', 'q-hint'); });
+        tArrow(p.best, 'rgba(78,142,247,.85)');
+      }, 650);
+    } else {
+      // Show solution: draw the arrow, then slide the best move across the board
+      tr.dom.cells.forEach(function (c) { c.classList.remove('q-hint'); });
+      tArrow(p.best, 'rgba(78,142,247,.85)');
+      setTimeout(function () {
+        if (!tr || tr.token !== tok || tr.pos !== startPos) return;
+        var m = byUci(startPos, p.best), el = m && tr.els[m.from]; if (!m || !el) return;
+        var from = m.from, to = m.to, cs = m.ep ? to + (startPos.turn === 'w' ? -8 : 8) : to, cap = tr.els[cs];
+        if (cap) { cap.classList.add('gone'); delete tr.els[cs]; }
+        var xy = tXY(to);
+        el.style.transition = 'transform .5s cubic-bezier(.3,.7,.2,1)'; el.style.transform = 'translate(' + xy.x + 'px,' + xy.y + 'px)';
+        tr.els[to] = el; delete tr.els[from];
+        tr.dom.cells[from].classList.add('q-last'); tr.dom.cells[to].classList.add('q-last');
+        var next = CL.makeMove(startPos, m); tr.pos = next;
+        if (m.castle || m.promo) setTimeout(function () { if (tr && tr.token === tok) tPlace(next); }, 560);
+        if (CL.inCheck(next)) setTimeout(function () {
+          if (!tr || tr.token !== tok) return;
+          for (var i = 0; i < 64; i++) if (next.board[i] === (next.turn === 'w' ? 'K' : 'k')) tr.dom.cells[i].classList.add('q-check');
+        }, 450);
+      }, 600);
+    }
+    tFeedback('Best was ' + M(sanOf(startPos, p.best)), (msg ? msg + ' ' : '') + 'This position comes back in 10 minutes.', 'bad');
     tButtons('end');
   }
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gambit – Chess Tilt Tracker",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Chess tilt tracker for chess.com and Lichess: session elo, streaks, Stockfish review, stats, goals and a mistake trainer.",
   "permissions": [
     "storage",
