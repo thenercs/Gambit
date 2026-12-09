@@ -1,0 +1,12 @@
+Gambit - chess tilt tracker for chess.com and Lichess
+Copyright (c) 2026 Nermin Merdzanic
+
+Gambit is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License version 3 (see LICENSE). It comes with no warranty.
+
+It includes Stockfish.js 19 (lite), a build of the Stockfish chess engine, also under the GPLv3:
+  https://github.com/nmrugg/stockfish.js
+  https://github.com/official-stockfish/Stockfish
+The licence text for that build is in engine/COPYING.txt.
+
+Chess.com and Lichess are names of their owners. Gambit is not affiliated with either.
