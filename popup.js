@@ -945,7 +945,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && $layer.classList.contains('on')) { closePop(); return; }
-    if (current() === 'train' && tr && tr.done && !document.querySelector('.lvup') && (e.key === 'Enter' || e.key === 'ArrowRight') && !/INPUT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); tr = null; renderTrainPick(); return; }
+    if (current() === 'train' && tr && tr.done && !document.querySelector('.lvup, .ratesheet') && (e.key === 'Enter' || e.key === 'ArrowRight') && !/INPUT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); tr = null; renderTrainPick(); return; }
     if (current() !== 'analysis' || !an || !an.dom || /INPUT|SELECT/.test((document.activeElement || {}).tagName || '')) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { step(1); e.preventDefault(); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { step(-1); e.preventDefault(); }
@@ -1077,6 +1077,10 @@
     row(c, 'Break after minutes', '0 = off', numInput(settings.breakMin, 0, 600, function (v) { save({ breakMin: v }); }, 'Break after minutes'));
     row(c, 'Break after losses in a row', '0 = off', numInput(settings.breakLosses, 0, 20, function (v) { save({ breakLosses: v }); }, 'Break after losses in a row'));
     row(c, 'Test a reminder', 'Sent by Chrome, never on the game page', mini('Send', 'bell', '', function () { chrome.runtime.sendMessage({ target: 'background', type: 'testNotification' }, function () { void chrome.runtime.lastError; }); }));
+
+    c = sec('Gambit');
+    row(c, 'Rate Gambit', 'On the Chrome Web Store', mini('Rate', 'star', '', function () { openUrl(STORE_REVIEWS); }));
+    row(c, 'Report a problem', 'Opens Gambit on GitHub', mini('Report', 'flag', '', function () { openUrl(SUPPORT_URL); }));
 
     c = sec('Data');
     var ex = h('div', 'btns'); ex.appendChild(mini('CSV', 'download', '', exportCsv)); ex.appendChild(mini('PGN', 'download', '', exportSessionPgn));
@@ -1298,9 +1302,44 @@
             nu.classList.add('gain'); setTimeout(function () { nu.classList.remove('gain'); }, 1200);
             if (N1) (function tick(now) { var k = Math.min(1, (now - t1 - 80) / 1100); if (k > 0) n2.textContent = Math.round((r.to - L1.xp) * (1 - Math.pow(1 - k, 3))) + ' / ' + (N1.xp - L1.xp) + ' XP'; if (k < 1 && nu.isConnected) requestAnimationFrame(tick); })(t1);
           }, 120);
+          setTimeout(maybeAskRating, 1700);
         });
       }
     }, DUR + 150);
+  }
+  // ---- rating: asked once, right after a success moment (the first level-up), never on install
+  var STORE_REVIEWS = 'https://chromewebstore.google.com/detail/bkhpkabakfggkfeaghohmnlmhamnkgcf/reviews';
+  var SUPPORT_URL = 'https://github.com/thenercs/Gambit/issues';
+  function openUrl(u) { try { chrome.tabs.create({ url: u }); } catch (e) { window.open(u, '_blank'); } }
+  function maybeAskRating() {
+    chrome.storage.local.get('rateAsked', function (o) {
+      if (o.rateAsked || document.querySelector('.lvup')) return;
+      chrome.storage.local.set({ rateAsked: Date.now() }, showRateSheet);
+    });
+  }
+  function showRateSheet() {
+    if (document.querySelector('.ratesheet')) return;
+    var back = h('div', 'rateback'), sh = h('div', 'ratesheet'), closed = false, before = document.activeElement;
+    sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'rateT'); sh.setAttribute('aria-describedby', 'rateD');
+    var st = h('span', 'ratestar'); st.appendChild(icon('star')); sh.appendChild(st);
+    var t = h('b', '', 'Enjoying Gambit?'); t.id = 'rateT'; sh.appendChild(t);
+    var d = h('p', '', 'A quick rating on the Chrome Web Store helps other players find it. Honest ratings only, good or bad.'); d.id = 'rateD'; sh.appendChild(d);
+    var row = h('div', 'ratebtns'), later = h('button', 'ratelater', 'Not now'), go = h('button', 'ratego', 'Rate Gambit');
+    later.type = go.type = 'button'; row.appendChild(later); row.appendChild(go); sh.appendChild(row);
+    function close() {
+      if (closed) return; closed = true; document.removeEventListener('keydown', key, true);
+      sh.classList.add('out'); back.classList.add('out');
+      setTimeout(function () { sh.remove(); back.remove(); if (before && before.focus) try { before.focus(); } catch (e) {} }, 220);
+    }
+    function key(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === go ? later : go).focus(); }
+      else if (e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') e.stopPropagation();
+    }
+    go.addEventListener('click', function () { openUrl(STORE_REVIEWS); close(); });
+    later.addEventListener('click', close); back.addEventListener('click', close);
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(back); document.body.appendChild(sh); go.focus();
   }
   // the full-screen celebration for a new level
   function showLevelUp(i, done) {

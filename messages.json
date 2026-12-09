@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Gambit – Suivi du tilt aux échecs",
+    "description": "Store and toolbar name"
+  },
+  "extDescription": {
+    "message": "Suivi du tilt pour chess.com et Lichess : elo de session, séries, analyse Stockfish, statistiques, objectifs et entraîneur.",
+    "description": "Store summary, 132 characters at most"
+  }
+}

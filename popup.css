@@ -630,3 +630,26 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 @keyframes lvfall { 0% { transform: translateY(0) rotate(0); } 100% { transform: translateY(680px) rotate(var(--r)); } }
 @media (prefers-reduced-motion: reduce) { .lvc, .lvfall, .lvring, .lvrays { display: none; } .lvtitle, .lvnum, .lvname, .lvtap, .lvdisc { animation: none; opacity: 1; transform: none; } .lvname { -webkit-text-fill-color: #F7F3E8; color: #F7F3E8; background: none; } }
 .goals { margin-bottom: 8px; }
+
+/* the one-time rating ask */
+.rateback { position: fixed; inset: 0; z-index: 900; background: rgba(9, 15, 23, .38); animation: rbIn .2s ease-out both; }
+.ratesheet { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 901; background: var(--surface); border-radius: 18px; padding: 18px 16px 14px; text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .35); animation: rsIn .42s var(--spring) both; }
+.ratesheet.out { animation: rsOut .22s ease-in both; } .rateback.out { animation: rbOut .22s ease-in both; }
+.ratestar { width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 14px; background: var(--navy); color: var(--amber); display: grid; place-items: center; }
+.ratestar svg { width: 24px; height: 24px; fill: var(--amber); }
+:root[data-theme="dark"] .ratestar { background: #2B3D54; }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .ratestar { background: #2B3D54; } }
+.ratesheet b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+.ratesheet p { margin: 6px 6px 14px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.ratebtns { display: flex; gap: 8px; }
+.ratebtns button { flex: 1; height: 40px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.ratelater { background: var(--fill2); color: var(--ink); }
+.ratego { background: var(--navy); color: var(--cream); }
+:root[data-theme="dark"] .ratego { background: var(--cream); color: var(--navy); }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] .ratego { background: var(--cream); color: var(--navy); } }
+.ratebtns button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+@keyframes rsIn { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+@keyframes rsOut { to { opacity: 0; transform: translateY(30px); } }
+@keyframes rbIn { from { opacity: 0; } } @keyframes rbOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ratesheet, .rateback { animation: none; } }
