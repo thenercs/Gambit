@@ -9,8 +9,8 @@ var Chessr = (function () {
     accounts: [],            // [{ site: 'chess.com' | 'lichess', name: string, active: bool }]
     engineOn: true, depth: 12, analysis: 'auto', accSource: 'site',
     pauseMin: 60, formats: { bullet: true, blitz: true, rapid: true }, ratedOnly: true, eloMode: 'perFormat',
-    theme: 'system', badge: true, boardTheme: 'chessr', coords: true,
-    stopLoss: 0, breakGames: 0, breakMin: 0, breakLosses: 3, goals: {}
+    theme: 'system', badge: true, boardTheme: 'chessr', coords: true, sound: true, soundVol: 'med',
+    stopLoss: 50, breakGames: 0, breakMin: 90, breakLosses: 3, goals: {}
   };
 
   function withDefaults(s) {
